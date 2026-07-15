@@ -1,9 +1,21 @@
+#define _POSIX_C_SOURCE 199309L
 #include "ascii_camera.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 #include <math.h>
+#include <time.h>
+
+/* ============================================================================
+   PORTABLE DELAY FUNCTION
+   ============================================================================ */
+
+static void delay_ms(double ms) {
+    struct timespec ts;
+    ts.tv_sec = (time_t)(ms / 1000.0);
+    ts.tv_nsec = (long)((ms - (ts.tv_sec * 1000.0)) * 1000000.0);
+    nanosleep(&ts, NULL);
+}
 
 /* ============================================================================
    DEMO: ASCII Camera Preview - Unified Project
@@ -59,7 +71,7 @@ int main(void) {
     printf("✓ Created 80x24 ASCII camera\n");
     
     /* Define camera animation path */
-    quat_t identity = quat_identity();
+    quat_t identity = {.x = 0, .y = 0, .z = 0, .w = 1};  // Identity quaternion
     
     // Keyframe 0: Start at origin
     ascii_camera_add_keyframe(&camera, 0.0f,   0.0f,  0.0f,  0.0f, identity);
@@ -120,7 +132,7 @@ int main(void) {
         time += delta_time;
         
         /* Frame delay for animation */
-        usleep((unsigned int)(delta_time * 1000000.0f));
+        delay_ms(delta_time * 1000.0);
     }
     
     printf("\n✓ Animation complete\n");
